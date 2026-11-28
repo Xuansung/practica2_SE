@@ -13,9 +13,9 @@
   Fecha: 19/11/2026
 */
 
-#include "sieteseg.h"
-#include "gpio.h"
-#include "timer.h"
+#include <sieteseg.h>
+#include <gpio.h>
+#include <timer.h>
 
 /* Configuración del puerto y del temporizado */
 #define PORT 'T'
@@ -43,7 +43,7 @@ static uint8_t bit_display_actual = 0;
 static void refrescar(void) {
   /* Obtener el número que corresponde al display actual */
   uint8_t num = array_pasado[bit_display_actual] & 0x0F;
-  
+  uint8_t valor = array_pasado[bit_display_actual];
   /* Seleccionar el display que se va a encender */
   uint8_t interruptor = 1 << (
     NUM_DISPLAYS + bit_display_actual
@@ -105,7 +105,7 @@ void sietesSeg_valor(uint16_t decimal){
 
   /* Apaga los ceros a la izquierda empezando por la izq (pos. 3)
   y para en la primera cifra distinta de 0 (salvo la unidad 0) */
-  for (i=NUM_DISPLAYS - 1; i > 0 && array_pasado[i] == 0; i--) {
-    array_pasado[i] == APAGADO;
+  for (int i =NUM_DISPLAYS - 1; i > 0 && array_pasado[i] == 0; i--) {
+    array_pasado[i] = APAGADO;
   }
 }

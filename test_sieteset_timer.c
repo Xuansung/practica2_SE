@@ -8,8 +8,8 @@
    // Prueba porque quiero y porque puedo
 */
 
-#include "sieteseg.h"
-#include "timer.h"
+#include <sieteseg.h>
+#include <timer.h>
 
 int main(void) {
   /* Inicializar los displays */

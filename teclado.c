@@ -1,4 +1,4 @@
-#include "teclado.h"
+#include <teclado.h>
 
 #define PUERTO    'H'
 #define FILAS     0x56   /* bits 1, 2, 4, 6 */
@@ -67,6 +67,8 @@ char teclado_getch_timeout(uint32_t ms) {
   while (tecla == 'A') {
     /* 3. Esperar mientras las columnas estén a 1 */
     while (!(gpio_getPort(PUERTO) & COLUMNAS) != COLUMNAS) {/*No hay tecla*/
+      if ((gpio_getPort(PUERTO) & COLUMNAS) != COLUMNAS)
+        break; /*Hay tecla*/
       if (ms && timer_get_ms() - inicio >= ms) return 'T';
     }
     /* 4. Rebote al pulsar */

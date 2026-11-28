@@ -7,8 +7,8 @@
    Fecha: 26/11/2026
 */
 
-#include "teclado_numerico.h"
-#include "timer.h"
+#include <teclado.h>
+#include <timer.h>
 
 int main(void) {
   char tecla;

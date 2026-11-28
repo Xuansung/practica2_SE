@@ -16,8 +16,8 @@
    Fecha: 21/11/2026
 */
 
-#include "sieteseg.h"
-#include "timer.h"
+#include <sieteseg.h>
+#include <timer.h>
 
 /* Tiempo que se mantiene cada prueba */
 #define ESPERA_MS 3000

@@ -16,9 +16,9 @@
 #include <types.h>
 #include <sys/interrupts.h>
 #include <sys/sio.h>
-#include "ad.h"
-#include "timer.h"
-#include "sieteseg.h"
+#include <ad.h>
+#include <timer.h>
+#include <sieteseg.h>
 
 /* Configuración (ajustar a la placa) */
 #define CONVERSOR    0      /* módulo A/D: 0 o 1                    */

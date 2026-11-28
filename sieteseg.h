@@ -12,8 +12,8 @@
 #include <sys/interrupts.h>
 #include <sys/sio.h>
 #include <sys/locks.h>
-#include "timer.h"
-#include "gpio.h"
+#include <timer.h>
+#include <gpio.h>
 
 /** @defgroup sieteseg Displays de 7 segmentos
 

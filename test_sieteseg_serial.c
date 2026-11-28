@@ -19,8 +19,8 @@
    Fecha: 21/11/2026
 */
 
-#include "sieteseg.h"
-#include "timer.h"
+#include <sieteseg.h>
+#include <timer.h>
 
 /* Periodo del contador: 500 ms -> el valor cambia como mucho a 2 Hz */
 #define CONTADOR_MS 500

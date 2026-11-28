@@ -7,8 +7,8 @@
 #define TECLADO_NUMERICO_H
 
 #include <types.h>
-#include "gpio.h"
-#include "timer.h"
+#include <gpio.h>
+#include <timer.h>
 
 /** @defgroup teclado Teclado matricial
 
