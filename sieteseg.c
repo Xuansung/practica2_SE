@@ -1,74 +1,66 @@
-/* sieteseg.c -- Manejo de los 4 displays de 7 segmentos
+/**
+ * @file sieteseg.c
+ * @brief Implementación de la librería de displays de 7 segmentos.
+ *
+ * Controla los cuatro displays mediante multiplexación temporal.
+ * Una función periódica del temporizador selecciona el display
+ * que se actualiza en cada ejecución.
+ *
+ * @author Alba Hidalgo Martín
+ * @author Xuan Sun
+ * @author Juhi Kamal Chatani Mansukhani
+ * @date 19-11-2026
+ */
 
-  Hay un único decodificador compartido por los 4 displays, así que solo
-  se puede encender uno cada vez. Se hace multiplexación temporal: una
-  función periódica del timer enciende un display en cada llamada, por
-  turnos. Si se hace rápido (> 100 Hz), el ojo ve los 4 encendidos.
+#include <sieteseg.h>
+#include <gpio.h>
+#include <timer.h>
 
-  Conexionado (ajustar a la placa): Posiblemente se deba cambiar esto
-    bits 0-3 del puerto -> entradas del decodificador (número 0-9)
-    bits 4-7 del puerto -> encendido de cada display (bit 4 = display 0)
-
-  Autores: Alba Hidalgo Martín, Xuan Sun y Juhi Kamal Chatani Mansukhani
-  Fecha: 19/11/2026
-*/
-
-#include "sieteseg.h"
-#include "gpio.h"
-#include "timer.h"
-
-/* Configuración del puerto y del temporizado */
+/* Puerto utilizado por los displays */
 #define PORT 'T'
-/* 2ms por display */
+
+/* Tiempo de activación de cada display en microsegundos */
 #define PERIODO 2000 
+
+/* Factor de configuración del temporizador */
 #define FACTOR 3
+
+/* Valor utilizado para indicar que un display debe apagarse */
+#define APAGADO 0xFF
 
 /* Número de displays disponibles */
 #define NUM_DISPLAYS 4
 
-/* Primer bit utilizado para elegir un display */
-#define ENCENDER_BIT 4
+/* Array con el número inicial 1234, almacenado en orden inverso */
+static uint8_t array_pasado[NUM_DISPLAYS] = {4,3,2,1}; 
 
-/* Array para enseñar 1234 en el inicio */
-static uint8_t array_inicial[NUM_DISPLAYS] = {
-  1, 2, 3, 4
-}; 
-
-/* Array donde se guardan las cifras del número decimal */
-static uint8_t valor_mostrado[NUM_DISPLAYS] = {
-  0, 0, 0, 0
-}; 
-
-/* Puntero al array con los dígitos que se están mostrando */
-static uint8_t *array_pasado = array_inicial;
-
-/* Indica el display que se tiene que actualizar (0 a 3) */
+/* Indica la posición del display que se actualizará */
 static uint8_t bit_display_actual = 0; 
 
 
-/* Refresca un display en cada ejecución.
-   Se ejecuta periódicamente mediante una interrupción.
-*/
+/* Actualiza un display en cada ejecución del temporizador */
 static void refrescar(void) {
   /* Obtener el número que corresponde al display actual */
   uint8_t num = array_pasado[bit_display_actual] & 0x0F;
-  
+  uint8_t valor = array_pasado[bit_display_actual];
+
   /* Seleccionar el display que se va a encender */
   uint8_t interruptor = 1 << (
-    ENCENDER_BIT + bit_display_actual
+    NUM_DISPLAYS + bit_display_actual
   );
   
   /* Encender el display y enviar el número al decodificador */
-  gpio_setPort(PORT, interruptor | num);
+  if (valor == APAGADO) {
+    gpio_setPort(PORT, 0);
+  } else {
+    gpio_setPort(PORT, interruptor | num);
+  }
 
   /* Pasar al siguiente display */
   bit_display_actual++;
 
   /* Cuando se llega al último, se vuelve al primero */
-  if (bit_display_actual >= NUM_DISPLAYS) {
-    bit_display_actual = 0;
-  }
-
+  bit_display_actual %= NUM_DISPLAYS;
 }
 
 
@@ -89,23 +81,28 @@ void sieteSeg_init(void){
 
 
 /* Selecciona el array de dígitos que se quiere mostrar */
-void sieteSeg_digitos(uint8_t *array){
-  if (array != NULL) {
-    array_pasado = array;
+void sieteSeg_digitos(uint8_t array[]){
+  /*uint8_t *puntero_array = array;
+  if (puntero_array != 0) {
+    *array_pasado = *puntero_array;
+  }*/
+  /* Guardar los valores para que los utilice la función de refresco */
+  for (int i=0; i < NUM_DISPLAYS; i++) {
+    array_pasado[i] = array[i];
   }
 }
 
 
-/* Convierte un número decimal en cuatro cifras */
+/* Convierte un número decimal en sus cuatro últimas cifras */
 void sietesSeg_valor(uint16_t decimal){
-   /* Separa las cifras empezando por las unidades.
-      Si el valor es muy grande se queda con las últimas 4 cifras.
-   */
-  for (int i= NUM_DISPLAYS - 1; i >= 0; i--) {
-    valor_mostrado[i] = decimal % 10;
+  /* Separar las cifras empezando por las unidades */
+  for (int i=0; i < NUM_DISPLAYS; i++) {
+    array_pasado[i] = decimal % 10;
     decimal /= 10;
   }
 
-  /* Selecciona el array con las cifras obtenidas */
-  array_pasado = valor_mostrado;
+  /* Apagar los ceros situados a la izquierda del número */
+  for (int i =NUM_DISPLAYS - 1; i > 0 && array_pasado[i] == 0; i--) {
+    array_pasado[i] = APAGADO;
+  }
 }
