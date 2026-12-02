@@ -105,7 +105,7 @@ uint8_t leer_velocidad(uint8_t* velocidad) {
   serial_print("\r\n  Pulsador cancelar: volver al inicio");
 
   /* Mostrar un 0 en los displays al empezar */
-  sieteSeg_valor(0);
+  sietesSeg_valor(0);
 
   while (1) {
     /* Abandonar si se pulsa cancelar */
@@ -143,7 +143,7 @@ uint8_t leer_velocidad(uint8_t* velocidad) {
         digitos++;
 
         /* Actualizar el valor mostrado */
-        sieteSeg_valor(numero);
+        sietesSeg_valor(numero);
         serial_print("\r\nVelocidad: ");
         serial_print_dec_uint32(numero);
       } else {
@@ -157,7 +157,7 @@ uint8_t leer_velocidad(uint8_t* velocidad) {
       digitos--;
 
       /* Mostrar el número después de borrar */
-      sieteSeg_valor(numero);
+      sietesSeg_valor(numero);
       serial_print("\r\nVelocidad: ");
       serial_print_dec_uint32(numero);
     }
@@ -191,7 +191,7 @@ void mostrar_motor(uint16_t rpm, uint8_t sentido) {
   digitos[3] = sentido;
 
   /* Actualizar los cuatro displays */
-  sieteSeg_digitos(digitos);
+  sietesSeg_digitos(digitos);
 }
 
 
@@ -228,7 +228,7 @@ int main(void) {
     motor_parar();
 
     /* Mostrar cero mientras se espera una nueva configuración */
-    sieteSeg_valor(0);
+    sietesSeg_valor(0);
 
     /* Seleccionar el sentido del giro */
     uint8_t sentido;
