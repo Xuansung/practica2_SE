@@ -17,6 +17,11 @@
 /* Tiempo que se mantiene cada prueba en milisegundos */
 #define ESPERA_MS 3000
 
+/**
+ * @brief Programa principal de la prueba básica de los displays.
+ * Muestra diferentes números en los cuatro displays utilizando
+ * las funciones sieteSeg_digitos() y sietesSeg_valor().
+ */
 int main(void) {
   /* Orden invertido: posición 0 = display de la derecha.
      {4, 3, 2, 1} se ve como 1234 */

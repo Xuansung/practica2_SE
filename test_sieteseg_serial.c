@@ -131,7 +131,9 @@ static void opcion_digitos(void) {
 /* Opción 3: Cuenta desde el valor inicial hasta el final a una 
    frecuencia de 2 Hz */
 static void opcion_contador(void) {
-  uint16_t inicio, fin, n;
+  uint16_t inicio;
+  uint16_t fin;
+  uint16_t n;
 
   serial_print("\r\n  Desde (0 - 9999): ");
   inicio = leer_numero(9999);
@@ -176,7 +178,13 @@ static void opcion_contador(void) {
   }
 }
 
-
+/**
+ * @brief Programa principal de la prueba interactiva de los displays.
+ * Permite seleccionar mediante un menú qué se quiere mostrar: un número,
+ * cuatro dígitos o un contador. Los displays continúan refrescándose
+ * mientras se espera la entrada del usuario, ya que su actualización se
+ * realiza mediante interrupciones.
+ */
 int main(void) {
   char opcion;
 

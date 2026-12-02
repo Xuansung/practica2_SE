@@ -32,7 +32,7 @@
 #define NUM_DISPLAYS 4
 
 /* Array con el número inicial 1234, almacenado en orden inverso */
-static uint8_t array_pasado[NUM_DISPLAYS] = {4,3,2,1}; 
+static uint8_t array_pasado[NUM_DISPLAYS] = {4, 3, 2, 1}; 
 
 /* Indica la posición del display que se actualizará */
 static uint8_t bit_display_actual = 0; 
@@ -45,9 +45,7 @@ static void refrescar(void) {
   uint8_t valor = array_pasado[bit_display_actual];
 
   /* Seleccionar el display que se va a encender */
-  uint8_t interruptor = 1 << (
-    NUM_DISPLAYS + bit_display_actual
-  );
+  uint8_t interruptor = 1 << (NUM_DISPLAYS + bit_display_actual);
   
   /* Encender el display y enviar el número al decodificador */
   if (valor == APAGADO) {
@@ -81,13 +79,13 @@ void sieteSeg_init(void){
 
 
 /* Selecciona el array de dígitos que se quiere mostrar */
-void sieteSeg_digitos(uint8_t array[]){
+void sieteSeg_digitos(uint8_t array[]) {
   /*uint8_t *puntero_array = array;
   if (puntero_array != 0) {
     *array_pasado = *puntero_array;
   }*/
   /* Guardar los valores para que los utilice la función de refresco */
-  for (int i=0; i < NUM_DISPLAYS; i++) {
+  for (int i = 0; i < NUM_DISPLAYS; i++) {
     array_pasado[i] = array[i];
   }
 }
@@ -102,7 +100,7 @@ void sietesSeg_valor(uint16_t decimal){
   }
 
   /* Apagar los ceros situados a la izquierda del número */
-  for (int i =NUM_DISPLAYS - 1; i > 0 && array_pasado[i] == 0; i--) {
+  for (int i = NUM_DISPLAYS - 1; i > 0 && array_pasado[i] == 0; i--) {
     array_pasado[i] = APAGADO;
   }
 }

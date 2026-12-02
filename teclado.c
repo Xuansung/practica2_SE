@@ -81,23 +81,22 @@ char teclado_getch(void) {
 
 /* Espera una pulsación o devuelve 'T' si se agota el tiempo */
 char teclado_getch_timeout(uint32_t ms) {
-  uint32_t inicio = timer_get_ms();
+  uint32_t inicio;
   char tecla = 'A';
 
   /* Esperar a que se suelte una posible tecla anterior */
-  while ((gpio_getPort(PUERTO) & COLUMNAS) != COLUMNAS) {
-    if (ms && timer_get_ms() - inicio >= ms) return 'T';
-  }
+  while ((gpio_getPort(PUERTO) & COLUMNAS) != COLUMNAS);
 
   /* Esperar para evitar detectar el rebote al soltar la tecla */
   timer_sleep_ms(REBOTE_MS);
 
+  /* Se empieza a medir el tiempo tras soltar la tecla */
+  inicio = timer_get_ms();
+
   while (tecla == 'A') {
     /* Repetir el proceso hasta detectar una pulsación válida */
-    while (!(gpio_getPort(PUERTO) & COLUMNAS) != COLUMNAS) {
+    while ((gpio_getPort(PUERTO) & COLUMNAS) == COLUMNAS) {
       /* Esperar mientras no haya ninguna tecla pulsada */
-      if ((gpio_getPort(PUERTO) & COLUMNAS) != COLUMNAS)
-        break; 
       if (ms && timer_get_ms() - inicio >= ms) return 'T';
     }
 

@@ -14,9 +14,16 @@
 #include <sieteseg.h>
 #include <timer.h>
 
+/**
+ * @brief Programa principal de la prueba de los displays con el temporizador.
+ * Muestra continuamente el tiempo transcurrido en segundos desde que se
+ * inicializa el temporizador. La actualización de los displays se realiza
+ * mediante interrupciones, por lo que no se bloquea la ejecución del programa.
+ */
 int main(void) {
   /* Inicializar la comunicación serie y los displays */
   sieteSeg_init();
+  serial_init();
   serial_print("\r\n\nTemporizador inicializado.\n");
 
   /* Actualizar continuamente el tiempo mostrado */
