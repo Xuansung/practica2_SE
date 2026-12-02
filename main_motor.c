@@ -267,7 +267,7 @@ int main(void) {
       mostrar_motor(rpm, sentido_real);
 
       /* Esperar 100 ms antes de volver a actualizar */
-      timer_sleep_ms(100);
+      timer_sleep_ms(500);
     }
   }
   return 0;
