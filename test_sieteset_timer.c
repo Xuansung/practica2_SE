@@ -1,20 +1,25 @@
+/**
+ * @file test_sieteset_timer.c
+ * @brief Programa de prueba de los displays con el temporizador.
+ *
+ * Muestra en los displays el tiempo transcurrido desde que se
+ * inicializa el temporizador, expresado en segundos.
+ *
+ * @author Alba Hidalgo Martín
+ * @author Xuan Sun
+ * @author Juhi Kamal Chatani Mansukhani
+ * @date 21-11-2026
+ */
 
-/* prueba_sieteseg.c -- Programa de prueba de los displays de 7 
-   segmentos.
-
-   Autores: Alba Hidalgo Martín, Xuan Sun y Juhi Kamal Chatani Mansukhani
-   Fecha: 21/11/2026
-   
-   // Prueba porque quiero y porque puedo
-*/
-
-#include "sieteseg.h"
-#include "timer.h"
+#include <sieteseg.h>
+#include <timer.h>
 
 int main(void) {
-  /* Inicializar los displays */
+  /* Inicializar la comunicación serie y los displays */
   sieteSeg_init();
   serial_print("\r\n\nTemporizador inicializado.\n");
+
+  /* Actualizar continuamente el tiempo mostrado */
   while (1) { 
     uint16_t tiempo = (timer_get_ms() / 1000);
     sietesSeg_valor(tiempo);

@@ -1,30 +1,32 @@
 /**
  * @file teclado.h
- * @brief Librería para el manejo del teclado matricial 4x3.
+ * @brief Interfaz de la librería para el manejo del teclado
+ * matricial 4x3.
+ *
+ * @defgroup teclado Teclado matricial
+ * @{
+ *
+ * Funciones para leer las pulsaciones del teclado matricial 4x3.
+ *
+ * Las filas se conectan como salidas y las columnas como entradas
+ * con pull-up en el puerto H. Se esperan 20 ms tras cada pulsación
+ * y liberación para eliminar los rebotes.
+ *
+ * Requiere haber llamado a timer_init() antes de utilizar el teclado.
+ *
+ * @author Alba Hidalgo Martín
+ * @author Xuan Sun
+ * @author Juhi Kamal Chatani Mansukhani
+ * @date 26-11-2026
  */
 
 #ifndef TECLADO_NUMERICO_H
 #define TECLADO_NUMERICO_H
 
 #include <types.h>
-#include "gpio.h"
-#include "timer.h"
+#include <gpio.h>
+#include <timer.h>
 
-/** @defgroup teclado Teclado matricial
-
-  @brief Funciones para leer las pulsaciones del teclado matricial 4x3.
-
-  Las filas se conectan como salidas y las columnas como entradas con
-  pull-up en el puerto H. Se esperan 20 ms tras cada pulsación y
-  liberación para eliminar los rebotes.
-
-  Requiere haber llamado a timer_init() antes de usar el teclado.
-
-  @author Alba Hidalgo Martín, Xuan Sun, Juhi Kamal Chatani Mansukhani
-  @date 26/11/2026
-
-  @{
-*/
 
 /**
  * @brief Inicializa el teclado.

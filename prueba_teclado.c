@@ -1,14 +1,19 @@
-/* prueba_teclado.c -- Programa de prueba del teclado numérico.
+/**
+ * @file prueba_teclado.c
+ * @brief Programa de prueba del teclado numérico.
+ *
+ * Espera pulsaciones con un timeout de 5 segundos y muestra por la 
+ * comunicación serie la tecla pulsada o un aviso si se agota el 
+ * tiempo de espera.
+ *
+ * @author Alba Hidalgo Martín
+ * @author Xuan Sun
+ * @author Juhi Kamal Chatani Mansukhani
+ * @date 26-11-2026
+ */
 
-   Espera pulsaciones con un timeout de 5 segundos y muestra por la
-   serial la tecla pulsada o un aviso si se agota el tiempo.
-
-   Autores: Alba Hidalgo Martín, Xuan Sun y Juhi Kamal Chatani Mansukhani
-   Fecha: 26/11/2026
-*/
-
-#include "teclado_numerico.h"
-#include "timer.h"
+#include <teclado.h>
+#include <timer.h>
 
 int main(void) {
   char tecla;
@@ -39,5 +44,4 @@ int main(void) {
       serial_send(tecla);
     }
   }
-
 }
