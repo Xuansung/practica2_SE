@@ -68,6 +68,7 @@ uint8_t leer_sentido(uint8_t* sentido) {
     /* Esperar una tecla durante 50 ms como máximo */
     char tecla = teclado_getch_timeout(50);
 
+
     /* La tecla 1 selecciona el sentido horario */
     if (tecla == '1') {
       *sentido = HORARIO;
@@ -94,8 +95,10 @@ uint8_t leer_sentido(uint8_t* sentido) {
  * @param velocidad Puntero donde se guarda la velocidad introducida.
  * @return 1 si se confirma la velocidad y 0 si se cancela.
  */
-uint8_t leer_velocidad(uint8_t* velocidad) {
+uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
   uint16_t numero = 0;
+  uint8_t numero_array[4];
+  numero_array[3] = *sentido;
   uint8_t digitos = 0;
 
   /* Explicar al usuario qué tiene que hacer */
@@ -143,7 +146,13 @@ uint8_t leer_velocidad(uint8_t* velocidad) {
         digitos++;
 
         /* Actualizar el valor mostrado */
-        sietesSeg_valor(numero);
+        
+        uint8_t aux = numero;
+        for (int i = 0; i < 3; i++) {
+          numero_array[i] = aux % 10;
+          aux /= 10; 
+        }
+        sieteSeg_digitos(numero_array);
         serial_print("\r\nVelocidad: ");
         serial_print_dec_uint32(numero);
       } else {
@@ -157,10 +166,16 @@ uint8_t leer_velocidad(uint8_t* velocidad) {
       digitos--;
 
       /* Mostrar el número después de borrar */
-      sietesSeg_valor(numero);
+      uint8_t aux = numero;
+      for (int i = 0; i < 3; i++) {
+        numero_array[i] = aux % 10;
+        aux /= 10; 
+      }
+      sieteSeg_digitos(numero_array);
       serial_print("\r\nVelocidad: ");
       serial_print_dec_uint32(numero);
     }
+
   }
 }
 
@@ -191,7 +206,7 @@ void mostrar_motor(uint16_t rpm, uint8_t sentido) {
   digitos[3] = sentido;
 
   /* Actualizar los cuatro displays */
-  sietesSeg_digitos(digitos);
+  sieteSeg_digitos(digitos);
 }
 
 
@@ -233,20 +248,26 @@ int main(void) {
     /* Seleccionar el sentido del giro */
     uint8_t sentido;
     if (!leer_sentido(&sentido)) {
+
+      continue;
+    }
+    serial_print("\r\nsentido: ");
+    serial_print_bin_uint8(sentido);
+    /* Introducir la velocidad deseada */
+    uint8_t velocidad;
+    if (!leer_velocidad(&velocidad, &sentido)) {
       continue;
     }
 
-    /* Introducir la velocidad deseada */
-    uint8_t velocidad;
-    if (!leer_velocidad(&velocidad)) {
-      continue;
-    }
+
+
 
     /* Arrancar el motor con los valores introducidos */
     motor_girar(sentido, velocidad);
     serial_print("\r\n\r\nMotor en marcha. El display de la");
     serial_print("\r\nizquierda indica el sentido y el resto");
     serial_print("\r\nlas RPM. Pulsa cancelar para parar.");
+    serial_print("\r\nPara poner otra velocidad, elegir con el teclado y dar al botón de confirmar");
 
     /* Mientras el motor funciona, actualizar la información */
     while (1) {
