@@ -31,13 +31,13 @@
 /**
  * @brief Sentido de giro antihorario. 
  */
-#define ANTIHORARIO 1
+#define ANTIHORARIO 2
 
 
 /**
  * @brief Sentido de giro horario.
  */
-#define HORARIO 2
+#define HORARIO 1
 
 
 /**
