@@ -112,7 +112,12 @@ uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
   serial_print("\r\n  Cancelar = Descartar los cambios");
 
   /* Mostrar un 0 en los displays al empezar */
-  sietesSeg_valor(0);
+  numero_array[0] = 0;
+  numero_array[1] = 0;
+  numero_array[2] = 0;
+  numero_array[3] = *sentido;
+
+  sieteSeg_digitos(numero_array);
 
   while (1) {
     /* Abandonar si se pulsa cancelar */
@@ -149,8 +154,8 @@ uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
         numero = nuevo_numero;
         digitos++;
 
-        /* Actualizar el valor mostrado */
-        
+        /* Actualizar las tres posiciones de la velocidad.
+           La posición 3 guarda el sentido elegido. */
         uint8_t aux = numero;
         for (int i = 0; i < 3; i++) {
           numero_array[i] = aux % 10;
