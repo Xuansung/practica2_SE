@@ -22,7 +22,7 @@
 #define PIN_E 6
 #define PIN_BF 7
 
-/* Órdenes del HD44780U */
+/* Órdenes */
 #define ORDEN_BORRAR 0x01     
 #define ORDEN_MODO 0x06      
 #define ORDEN_APAGAR 0x08  

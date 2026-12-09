@@ -1,5 +1,5 @@
 /**
- * @file main.c
+ * @file main_motor.c
  * @brief Programa principal de la practica 2.
  *
  * Integra el teclado numérico, los displays de 7 segmentos, los
@@ -27,6 +27,9 @@
 /* Pines de los pulsadores */
 #define BOTON_CONFIRMAR 2
 #define BOTON_CANCELAR 3
+
+/* Tiempo de refresco en milisegundos */
+#define REFRESCO_MS 500
 
 
 /**
@@ -70,7 +73,6 @@ uint8_t leer_sentido(uint8_t* sentido) {
 
     /* Esperar una tecla durante 50 ms como máximo */
     char tecla = teclado_getch_timeout(50);
-
 
     /* La tecla 1 selecciona el sentido horario */
     if (tecla == '1') {
@@ -227,7 +229,6 @@ void mostrar_motor(uint16_t rpm, uint8_t sentido) {
  * continuamente las RPM y el sentido detectado hasta que se pulsa
  * el botón de cancelar.
  *
- * @return 0 al finalizar el programa.
  */
 int main(void) {
   /* Inicializar la comunicación serie */
@@ -276,6 +277,9 @@ int main(void) {
     serial_print("\r\ny pulsa confirmar para aplicarla.");
     serial_print("\r\nPulsa cancelar para parar el motor.");
 
+    /* Instante de la última actualización del display */
+    uint32_t ultima_actualizacion = timer_get_ms();
+
     /* Mientras el motor funciona, actualizar la información */
     while (1) {
       /* Si se pulsa cancelar, parar el motor */
@@ -288,7 +292,7 @@ int main(void) {
 
       /* Comprobar si se quiere cambiar la configuración */
       char tecla = teclado_getch_timeout(50);
-      
+
       if (tecla == '1' || tecla == '2') {
         uint8_t nuevo_sentido;
         uint8_t nueva_velocidad;
@@ -333,17 +337,18 @@ int main(void) {
         }
       }
 
-      /* Obtener las RPM y el sentido detectado */
-      uint16_t rpm;
-      uint8_t sentido_real;
-      motor_get_rpm(&rpm, &sentido_real);
+      /* Actualizar el display si ha pasado el tiempo de refresco */
+      if (timer_get_ms() - ultima_actualizacion >= REFRESCO_MS) {
+        ultima_actualizacion = timer_get_ms();
 
-      /* Mostrar los datos en los displays */
-      mostrar_motor(rpm, sentido_real);
+        /* Obtener las RPM y el sentido detectado */
+        uint16_t rpm;
+        uint8_t sentido_real;
+        motor_get_rpm(&rpm, &sentido_real);
 
-      /* Esperar 500 ms antes de volver a actualizar */
-      timer_sleep_ms(500);
+        /* Mostrar los datos en los displays */
+        mostrar_motor(rpm, sentido_real);
+      }
     }
   }
-  return 0;
 }
