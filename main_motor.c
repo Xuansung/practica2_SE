@@ -18,6 +18,7 @@
  */
 #include <types.h>
 #include <gpio.h>
+#include <sys/sio.h>
 #include <timer.h>
 #include <sieteseg.h>
 #include <teclado.h>
@@ -55,7 +56,9 @@ void esperar_soltar(uint8_t pin) {
 uint8_t leer_sentido(uint8_t* sentido) {
   /* Explicar al usuario qué tiene que hacer */
   serial_print("\r\n\r\nSelecciona el sentido de giro:");
-  serial_print("\r\n  1 = horario, 2 = antihorario");
+  serial_print("\r\n  1 = Horario");
+  serial_print("\r\n  2 = Antihorario");
+  serial_print("\r\nPulsa cancelar para volver al inicio.");
 
   while (1) {
     /* Comprobar si se ha pulsado cancelar */
@@ -93,6 +96,7 @@ uint8_t leer_sentido(uint8_t* sentido) {
  * dígito con la tecla # y confirmar la velocidad con el pulsador.
  *
  * @param velocidad Puntero donde se guarda la velocidad introducida.
+ * @param sentido Puntero al sentido de giro seleccionado.
  * @return 1 si se confirma la velocidad y 0 si se cancela.
  */
 uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
@@ -103,12 +107,17 @@ uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
 
   /* Explicar al usuario qué tiene que hacer */
   serial_print("\r\n\r\nIntroduce la velocidad (0 - 100).");
-  serial_print("\r\n  # borra el ultimo digito");
-  serial_print("\r\n  Pulsador confirmar: arrancar el motor");
-  serial_print("\r\n  Pulsador cancelar: volver al inicio");
+  serial_print("\r\n  # = Borrar el ultimo digito");
+  serial_print("\r\n  Confirmar = Aplicar la velocidad");
+  serial_print("\r\n  Cancelar = Descartar los cambios");
 
   /* Mostrar un 0 en los displays al empezar */
-  sietesSeg_valor(0);
+  numero_array[0] = 0;
+  numero_array[1] = 0;
+  numero_array[2] = 0;
+  numero_array[3] = *sentido;
+
+  sieteSeg_digitos(numero_array);
 
   while (1) {
     /* Abandonar si se pulsa cancelar */
@@ -145,8 +154,8 @@ uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
         numero = nuevo_numero;
         digitos++;
 
-        /* Actualizar el valor mostrado */
-        
+        /* Actualizar las tres posiciones de la velocidad.
+           La posición 3 guarda el sentido elegido. */
         uint8_t aux = numero;
         for (int i = 0; i < 3; i++) {
           numero_array[i] = aux % 10;
@@ -248,26 +257,24 @@ int main(void) {
     /* Seleccionar el sentido del giro */
     uint8_t sentido;
     if (!leer_sentido(&sentido)) {
-
       continue;
     }
-    serial_print("\r\nsentido: ");
-    serial_print_bin_uint8(sentido);
+
     /* Introducir la velocidad deseada */
     uint8_t velocidad;
     if (!leer_velocidad(&velocidad, &sentido)) {
       continue;
     }
 
-
-
-
     /* Arrancar el motor con los valores introducidos */
     motor_girar(sentido, velocidad);
-    serial_print("\r\n\r\nMotor en marcha. El display de la");
-    serial_print("\r\nizquierda indica el sentido y el resto");
-    serial_print("\r\nlas RPM. Pulsa cancelar para parar.");
-    serial_print("\r\nPara poner otra velocidad, elegir con el teclado y dar al botón de confirmar");
+    serial_print("\r\n\r\n===== MOTOR EN MARCHA =====");
+    serial_print("\r\nSe puede cambiar la configuracion:");
+    serial_print("\r\n  1 = Horario");
+    serial_print("\r\n  2 = Antihorario");
+    serial_print("\r\nDespues introduce la nueva velocidad");
+    serial_print("\r\ny pulsa confirmar para aplicarla.");
+    serial_print("\r\nPulsa cancelar para parar el motor.");
 
     /* Mientras el motor funciona, actualizar la información */
     while (1) {
@@ -279,6 +286,53 @@ int main(void) {
         break;
       }
 
+      /* Comprobar si se quiere cambiar la configuración */
+      char tecla = teclado_getch_timeout(50);
+      
+      if (tecla == '1' || tecla == '2') {
+        uint8_t nuevo_sentido;
+        uint8_t nueva_velocidad;
+
+        if (tecla == '1') {
+          nuevo_sentido = HORARIO;
+        } else {
+          nuevo_sentido = ANTIHORARIO;
+        }
+
+        serial_print("\r\n\r\n===== CAMBIO DE CONFIGURACION =====");
+
+        if (nuevo_sentido == HORARIO) {
+          serial_print("\r\nNuevo sentido: Horario");
+        } else {
+          serial_print("\r\nNuevo sentido: Antihorario");
+        }
+
+        /* Introducir la velocidad nueva */
+        if (leer_velocidad(&nueva_velocidad, &nuevo_sentido)) {
+          /* Aplicar los valores nuevos al motor */
+          sentido = nuevo_sentido;
+          velocidad = nueva_velocidad;
+          motor_girar(sentido, velocidad);
+
+          serial_print("\r\nNueva configuracion aplicada.");
+          serial_print("\r\nSentido: ");
+
+          if (sentido == HORARIO) {
+            serial_print("Horario");
+          } else {
+            serial_print("Antihorario");
+          }
+
+          serial_print("\r\nVelocidad: ");
+          serial_print_dec_uint32(velocidad);
+          serial_print(" %");
+        } else {
+          /* Mantener la configuración anterior */
+          serial_print("\r\nCambio cancelado.");
+          serial_print("\r\nSe mantiene la configuración anterior.");
+        }
+      }
+
       /* Obtener las RPM y el sentido detectado */
       uint16_t rpm;
       uint8_t sentido_real;
@@ -287,7 +341,7 @@ int main(void) {
       /* Mostrar los datos en los displays */
       mostrar_motor(rpm, sentido_real);
 
-      /* Esperar 100 ms antes de volver a actualizar */
+      /* Esperar 500 ms antes de volver a actualizar */
       timer_sleep_ms(500);
     }
   }

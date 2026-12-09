@@ -1,5 +1,5 @@
 /**
- * @file prueba_display.c
+ * @file test_lcd.c
  * @brief Programa de prueba del display LCD.
  *
  * Prueba por pasos las funciones de la librería del display. Antes
@@ -11,7 +11,7 @@
  * @author Juhi Kamal Chatani Mansukhani
  * @date 02-12-2026
  */
-#include <display.h>
+#include <lcd.h>
 #include <sys/sio.h>
 
 /* Tiempo que se mantiene cada prueba en milisegundos */
@@ -34,8 +34,6 @@ static const uint8_t flecha_izq[8] = {
 
 /**
  * @brief Programa principal de la prueba del display.
- *
- * @return 0 (nunca termina).
  */
 int main(void) {
   serial_init();

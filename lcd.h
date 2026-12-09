@@ -1,5 +1,5 @@
 /**
- * @file display.h
+ * @file lcd.h
  * @brief Interfaz de la librería del display LCD de 2x16.
  *
  * @defgroup display Display LCD
@@ -28,8 +28,8 @@
  * @author Juhi Kamal Chatani Mansukhani
  * @date 02-12-2026
  */
-#ifndef DISPLAY_H
-#define DISPLAY_H
+#ifndef LCD_H
+#define LCD_H
 
 #include <types.h>
 #include <gpio.h>
@@ -97,6 +97,6 @@ void display_print_num(uint16_t numero, uint8_t ancho);
  */
 void display_crear_caracter(uint8_t codigo, const uint8_t* patron);
 
-/**@}*/
+/** @} */
 
-#endif // DISPLAY_H
+#endif // LCD_H
