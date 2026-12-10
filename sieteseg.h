@@ -1,9 +1,28 @@
 /**
  * @file sieteseg.h
- * @brief Librería para el manejo de los 4 displays de 7 segmentos de la
- * placa ADAPT912DT60.
+ * @brief Interfaz de la librería para el manejo de los cuatro
+ * displays de 7 segmentos de la placa ADAPT912DT60.
+ *
+ * @defgroup sieteseg Displays de 7 segmentos
+ * @{
+ *
+ * Funciones para mostrar dígitos y números decimales en los
+ * cuatro displays de 7 segmentos.
+ *
+ * Los cuatro displays comparten un único decodificador, por lo que
+ * solo se puede encender uno en cada instante. Se utiliza
+ * multiplexación temporal mediante una función periódica del
+ * temporizador que actualiza los displays por turnos.
+ *
+ * Recursos utilizados:
+ * - El puerto T completo como salida.
+ * - Un canal del temporizador para el refresco periódico.
+ *
+ * @author Alba Hidalgo Martín
+ * @author Xuan Sun
+ * @author Juhi Kamal Chatani Mansukhani
+ * @date 19-11-2026
  */
-
 #ifndef SIETESEG_H
 #define SIETESEG_H
 
@@ -15,27 +34,6 @@
 #include <timer.h>
 #include <gpio.h>
 
-/** @defgroup sieteseg Displays de 7 segmentos
-
-  @brief Funciones para mostrar dígitos y números decimales en los
-  4 displays de 7 segmentos.
-
-  Los 4 displays comparten un único decodificador, por lo que solo se
-  puede encender uno en cada instante. Se utiliza multiplexación
-  temporal: una función periódica del temporizador enciende un display
-  en cada ejecución, por turnos, con una frecuencia de refresco
-  superior a 100 Hz.
-
-  Recursos que utiliza:
-  - El puerto T completo como salida.
-  - Un canal del temporizador para el refresco periódico.
-
-  
-  @author Alba Hidalgo Martín, Xuan Sun, Juhi Kamal Chatani Mansukhani
-  @date 19/11/2026
-
-  @{
-*/
 
 /**
  * @brief Inicializa los displays de 7 segmentos.
@@ -53,29 +51,33 @@ void sieteSeg_init(void);
 /**
  * @brief Muestra cuatro dígitos en los displays de 7 segmentos.
  *
- * Recibe un puntero a un array de al menos cuatro bytes. Cada posición
- * contiene el valor (0 - 9) que se enseñará en el display
+ * Recibe un puntero a un array de al menos cuatro posiciones.
+ * Cada posición contiene el valor que se mostrará en el display
  * correspondiente.
- * IMPORTANTE: el array que se pasa a sieteSeg_digitos() debe ir en
- * orden INVERTIDO. La posición 0 se muestra en el display de la
- * derecha (unidades) y la posición 3 en el de la izquierda (millares).
- * Para que se vea 1234 hay que pasar {4, 3, 2, 1}.
-
- * @param array puntero al array con los cuatro dígitos.
  *
- * @note El array debe mantenerse válido mientras se esté mostrando.
+ * El array debe proporcionarse en orden inverso: la posición 0
+ * corresponde al display de la derecha (unidades) y la posición 3
+ * al de la izquierda (millares).
+ *
+ * Para mostrar 1234 se debe pasar {4, 3, 2, 1}.
+ * Se puede utilizar 0xFF para apagar una posición.
+ *
+ * @param array Puntero al array con los cuatro dígitos.
+ *
+ * @note El array se copia internamente, por lo que no es necesario
+ * mantenerlo válido después de llamar a esta función.
  */
 void sieteSeg_digitos(uint8_t* array);
 
 /**
  * @brief Muestra un número decimal en los displays de 7 segmentos.
  *
- * Separa el número en sus cuatro últimas cifras y las enseña en los
- * displays. Los ceros a la izquierda no se muestran (el display queda
- * apagado), salvo el de las unidades, de modo que el 0 se ve como "0".
+ * Separa el número en sus cuatro últimas cifras y las muestra
+ * en los displays. Los ceros a la izquierda no se muestran,
+ * salvo cuando el número es 0.
  *
- * @param decimal número decimal que se quiere mostrar (si es mayor
- * que 9999 se muestran sus cuatro últimas cifras).
+ * @param decimal Número decimal que se quiere mostrar. Si es mayor
+ * que 9999, se muestran sus cuatro últimas cifras.
  */
 void sietesSeg_valor(uint16_t decimal);
 

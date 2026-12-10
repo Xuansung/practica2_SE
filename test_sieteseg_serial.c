@@ -1,35 +1,38 @@
-/* test_sieteseg_serial.c -- Prueba interactiva de los displays de
-   7 segmentos.
-
-   Mediante un menú por la serial se pide al usuario qué quiere mostrar:
-     1. Un número (sietesSeg_valor)
-     2. Cuatro dígitos sueltos (sieteSeg_digitos)
-     3. Un contador entre dos números, a 2 Hz
-
-   Mientras se espera a que el usuario escriba, los displays siguen
-   refrescándose porque el refresco se hace por interrupciones.
-
-   IMPORTANTE: el array que se pasa a sieteSeg_digitos() debe ir en
-   orden INVERTIDO. La posición 0 se muestra en el display de la
-   derecha (unidades) y la posición 3 en el de la izquierda (millares).
-   Por eso en la opción 2 los dígitos se guardan al revés de como se
-   escriben.
-
-   Autores: Alba Hidalgo Martín, Xuan Sun y Juhi Kamal Chatani Mansukhani
-   Fecha: 21/11/2026
-*/
+/**
+ * @file test_sieteseg_serial.c
+ * @brief Programa de prueba interactivo de los displays de
+ * 7 segmentos.
+ *
+ * Permite seleccionar mediante un menú por la comunicación serie
+ * qué se quiere mostrar: un número, cuatro dígitos o un contador.
+ *
+ * Los displays continúan refrescándose mientras se espera la
+ * entrada del usuario, ya que su actualización se realiza
+ * mediante interrupciones.
+ *
+ * IMPORTANTE: la función sieteSeg_digitos() necesita recibir
+ * el array de dígitos en orden inverso. La posición 0 corresponde
+ * al display de la derecha (unidades) y la posición 3 al de la
+ * izquierda (millares). Por tanto, si se quiere mostrar 1234,
+ * hay que pasar {4, 3, 2, 1}. En la opción 2, el usuario introduce
+ * los dígitos de izquierda a derecha, pero se guardan en el array
+ * en orden inverso para que se muestren correctamente.
+ *
+ * @author Alba Hidalgo Martín
+ * @author Xuan Sun
+ * @author Juhi Kamal Chatani Mansukhani
+ * @date 21-11-2026
+ */
 
 #include <sieteseg.h>
 #include <timer.h>
 
-/* Periodo del contador: 500 ms -> el valor cambia como mucho a 2 Hz */
+/* Periodo del contador: 500 ms, equivalente a 2 Hz */
 #define CONTADOR_MS 500
 
 
-/* Lee un número decimal por la serial hasta pulsar Enter.
-   - Solo acepta dígitos (el resto se ignora).
-   - Permite borrar con la tecla de retroceso.
-   - Si el número supera 'maximo', avisa y lo vuelve a pedir. */
+/* Lee un número decimal por la comunicación serie hasta pulsar Enter.
+   Solo acepta dígitos, permite borrar y comprueba el valor máximo. */
 static uint16_t leer_numero(uint16_t maximo) {
   uint32_t numero;
   uint8_t cifras;
@@ -42,23 +45,31 @@ static uint16_t leer_numero(uint16_t maximo) {
     while (1) {
       c = serial_get();
 
-      if (c == '\r' || c == '\n') {         /* Enter: fin del número */
+      /* Finalizar la entrada al pulsar Enter */
+      if (c == '\r' || c == '\n') {
         if (cifras > 0)
           break;
-      } else if ((c == '\b' || c == 127) && cifras > 0) {  /* borrar */
+      } 
+      /* Borrar el último dígito introducido */
+      else if ((c == '\b' || c == 127) && cifras > 0) {
         numero /= 10;
         cifras--;
         serial_print("\b \b");
-      } else if (c >= '0' && c <= '9' && cifras < 5) {
+      } 
+      /* Aceptar únicamente números de hasta cinco cifras */
+      else if (c >= '0' && c <= '9' && cifras < 5) {
         numero = numero * 10 + (c - '0');
         cifras++;
-        serial_send(c);                     /* eco de lo escrito */
+        serial_send(c);
       }
     }
 
-    if (numero <= maximo)
+    /* Devolver el número si está dentro del rango permitido */
+    if (numero <= maximo) {
       return (uint16_t) numero;
-
+    }
+    
+    /* Informar al usuario si el número supera el máximo */
     serial_print("\r\n  Fuera de rango (max ");
     serial_print_dec_uint32(maximo);
     serial_print("). Otra vez: ");
@@ -66,7 +77,7 @@ static uint16_t leer_numero(uint16_t maximo) {
 }
 
 
-/* Opción 1: pide un número y lo muestra */
+/* Opción 1: pide un número y lo muestra en los displays */
 static void opcion_numero(void) {
   uint16_t n;
 
@@ -77,91 +88,113 @@ static void opcion_numero(void) {
 
   serial_print("\r\n  Mostrando ");
   serial_print_dec_uint32(n);
-  if (n > 9999)
+
+  if (n > 9999) {
     serial_print(" (solo se ven las 4 ultimas cifras)");
+  }
 }
 
 
-/* Opción 2: pide 4 dígitos uno a uno y los muestra.
-
+/* Opción 2: pide 4 dígitos uno a uno y los muestra en los displays.
    El usuario los escribe de izquierda a derecha (como se leen), pero
-   sieteSeg_digitos() necesita el array en orden INVERTIDO
-   (posición 0 = display de la derecha). Por eso el primer dígito
-   escrito se guarda en la posición 3 y el último en la posición 0. */
+   sieteSeg_digitos() necesita el array en orden INVERTIDO.
+   Por eso, el primer dígito escrito se guarda en la posición 3 y el 
+   último en la posición 0. 
+*/
 static void opcion_digitos(void) {
-  /* static para que siga existiendo al salir de la función:
-     sieteSeg_digitos() puede quedarse con el puntero */
   static uint8_t digitos[4];
   uint8_t i;
 
+  /* Pedir los cuatro dígitos en el orden habitual */
   for (i = 0; i < 4; i++) {
     serial_print("\r\n  Digito ");
     serial_print_dec_uint32(i + 1);
     serial_print(" (0 - 9): ");
 
-    /* Orden invertido: el dígito i se guarda en la posición 3 - i */
+    /* Guardar cada dígito en la posición inversa del array */
     digitos[3 - i] = (uint8_t) leer_numero(9);
   }
 
+  /* Pasar el array en orden inverso a la función de los displays */
   sieteSeg_digitos(digitos);
 
-  /* Se imprime de la posición 3 a la 0 para que salga en el mismo
-     orden en que se ve en los displays */
+  /* Mostrar por la serial los dígitos en su orden habitual,
+     recorriendo el array desde la posición 3 hasta la 0 */
   serial_print("\r\n  Mostrando ");
-  for (i = 0; i < 4; i++)
+
+  for (i = 0; i < 4; i++) {
     serial_send('0' + digitos[3 - i]);
+  }
 }
 
 
-/* Opción 3: cuenta desde 'inicio' hasta 'fin' a 2 Hz */
+/* Opción 3: Cuenta desde el valor inicial hasta el final a una 
+   frecuencia de 2 Hz */
 static void opcion_contador(void) {
-  uint16_t inicio, fin, n;
+  uint16_t inicio;
+  uint16_t fin;
+  uint16_t n;
 
   serial_print("\r\n  Desde (0 - 9999): ");
   inicio = leer_numero(9999);
+
   serial_print("\r\n  Hasta (0 - 9999): ");
   fin = leer_numero(9999);
 
   serial_print("\r\n  Contando... (pulsa una tecla para parar)");
 
-  /* Quitar una tecla que pudiera haber quedado pendiente */
-  if (serial_receive_pending())
+  /* Eliminar una posible tecla pendiente antes de empezar */
+  if (serial_receive_pending()) {
     serial_get();
+  }
 
   n = inicio;
+
   while (1) {
+    /* Mostrar el valor actual del contador */
     sietesSeg_valor(n);
     timer_sleep_ms(CONTADOR_MS);
 
-    if (serial_receive_pending()) {         /* el usuario quiere parar */
+    /* Comprobar si el usuario quiere detener el contador */
+    if (serial_receive_pending()) {
       serial_get();
       serial_print("\r\n  Parado en ");
       serial_print_dec_uint32(n);
       return;
     }
 
+    /* Comprobar si se ha alcanzado el valor final */
     if (n == fin) {
       serial_print("\r\n  Fin del contador");
       return;
     }
 
-    /* Cuenta hacia arriba o hacia abajo según el caso */
-    if (inicio <= fin)
+    /* Incrementar o decrementar según los valores introducidos */
+    if (inicio <= fin) {
       n++;
-    else
+    } else {
       n--;
+    }
   }
 }
 
-
+/**
+ * @brief Programa principal de la prueba interactiva de los displays.
+ * Permite seleccionar mediante un menú qué se quiere mostrar: un número,
+ * cuatro dígitos o un contador. Los displays continúan refrescándose
+ * mientras se espera la entrada del usuario, ya que su actualización se
+ * realiza mediante interrupciones.
+ */
 int main(void) {
   char opcion;
 
+  /* Inicializar la comunicación serie y los displays */
   serial_init();
-  sieteSeg_init();                          /* empieza mostrando 1234 */
+  sieteSeg_init();
 
   serial_print("\r\n===== Prueba interactiva de los 7 segmentos =====");
 
+  /* Mostrar el menú hasta que termine el programa */
   while (1) {
     serial_print("\r\n\r\n--- Menu ---");
     serial_print("\r\n 1 - Mostrar un numero");
@@ -172,14 +205,23 @@ int main(void) {
     opcion = serial_get();
     serial_send(opcion);
 
+    /* Ejecutar la opción seleccionada */
     switch (opcion) {
-      case '1': opcion_numero();   break;
-      case '2': opcion_digitos();  break;
-      case '3': opcion_contador(); break;
+      case '1': 
+        opcion_numero();
+        break;
+
+      case '2':
+        opcion_digitos();
+        break;
+
+      case '3':
+        opcion_contador();
+        break;
+
       default:
         serial_print("\r\n  Opcion no valida");
         break;
     }
   }
-
 }
