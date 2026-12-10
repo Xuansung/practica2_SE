@@ -137,7 +137,9 @@ uint8_t leer_sentido(uint8_t* sentido) {
 void mostrar_velocidad(uint16_t numero) {
   display_posicion(1, COL_VELOCIDAD);
   display_print_num(numero, 3);
+  display_putc(' ');
   display_putc('%');
+  display_posicion(1, COL_VELOCIDAD + 3);
 }
 
 
@@ -169,12 +171,13 @@ uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
   uint16_t numero = 0;
   uint8_t digitos = 0;
   mostrar_velocidad(numero);
-
+  display_cursor(1);
   while (1) {
     /* Abandonar si se pulsa cancelar */
     if (gpio_getPin('G', BOTON_CANCELAR)) {
       esperar_soltar(BOTON_CANCELAR);
       serial_print("\r\nVelocidad cancelada.");
+      display_cursor(0);
       return 0;
     }
 
@@ -187,6 +190,7 @@ uint8_t leer_velocidad(uint8_t* velocidad, uint8_t* sentido) {
         *velocidad = numero;
         serial_print("\r\nVelocidad confirmada: ");
         serial_print_dec_uint32(numero);
+        display_cursor(0);
         return 1;
       }
       serial_print("\r\nIntroduce al menos un digito.");

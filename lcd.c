@@ -30,6 +30,7 @@
 #define ORDEN_FUNCION 0x38    
 #define ORDEN_CGRAM 0x40 
 #define ORDEN_DDRAM 0x80    
+#define ORDEN_PARPADEO 0x0F
 
 /* Dirección DDRAM del comienzo de la segunda fila */
 #define DIR_FILA_2 0x40
@@ -220,4 +221,12 @@ void display_crear_caracter(uint8_t codigo, const uint8_t* patron) {
 
   /* Volver a la memoria DDRAM para continuar escribiendo texto */
   orden(ORDEN_DDRAM);
+}
+
+void display_cursor(uint8_t activo) {
+  if (activo) {
+    orden(ORDEN_PARPADEO);
+  } else {
+    orden(ORDEN_ENCENDER);
+  }
 }

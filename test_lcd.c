@@ -30,6 +30,13 @@ static const uint8_t flecha_der[8] = {
 static const uint8_t flecha_izq[8] = {
   0x00, 0x04, 0x08, 0x1F, 0x08, 0x04, 0x00, 0x00
 };
+static const uint8_t cara_guay[8] = {
+  0x00, 0x1F, 0x1B, 0x00, 0x11, 0x0E, 0x00, 0x00
+};
+static const uint8_t fantasma[8] = {
+  0x0E, 0x1F, 0x15, 0x1F, 0x1F, 0x1F, 0x15, 0x00
+};
+
 
 
 /**
@@ -83,19 +90,22 @@ int main(void) {
     timer_sleep_ms(500);
   }
 
-  /* Paso 5: caracteres propios en la CGRAM */
+    /* Paso 5: caracteres propios en la CGRAM */
   serial_print("\r\n\r\n[5] Caracteres propios de la CGRAM.");
-  serial_print("\r\n    Debe verse: cara, corazon, flecha a la");
-  serial_print("\r\n    derecha y flecha a la izquierda.");
+  serial_print("\r\nDebe verse: cara, corazon, flecha a la");
+  serial_print("\r\nderecha, flecha a la izquierda, cara");
+  serial_print("\r\ncon gafas y fantasma.");
   display_crear_caracter(0, cara);
   display_crear_caracter(1, corazon);
   display_crear_caracter(2, flecha_der);
   display_crear_caracter(3, flecha_izq);
+  display_crear_caracter(4, cara_guay);
+  display_crear_caracter(5, fantasma);
   display_borrar();
-  display_print("CGRAM: ");
-  for (uint8_t codigo = 0; codigo < 4; codigo++) {
-    display_putc(codigo);
+  display_print("CG:");
+  for (uint8_t codigo = 0; codigo < 6; codigo++) {
     display_putc(' ');
+    display_putc(codigo);
   }
   timer_sleep_ms(ESPERA_MS);
 

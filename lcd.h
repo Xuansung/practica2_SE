@@ -97,6 +97,15 @@ void display_print_num(uint16_t numero, uint8_t ancho);
  */
 void display_crear_caracter(uint8_t codigo, const uint8_t* patron);
 
-/** @} */
+/**
+ * @brief Muestra u oculta el cursor parpadeante.
+ *
+ * El cursor aparece en la posición donde se escribirá el siguiente
+ * carácter, así que hay que colocarlo con display_posicion()
+ * después de la última escritura.
+ *
+ * @param activo 1 para mostrarlo, 0 para ocultarlo.
+ */
+void display_cursor(uint8_t activo);
 
 #endif // LCD_H
