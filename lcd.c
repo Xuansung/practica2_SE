@@ -17,9 +17,9 @@
 /* Puertos y pines utilizados por el display */
 #define PUERTO_DATOS 'T'
 #define PUERTO_CTRL 'G'
-#define PIN_RS 4
-#define PIN_RW 5
-#define PIN_E 6
+#define PIN_RS 5
+#define PIN_RW 6
+#define PIN_E 7
 #define PIN_BF 7
 
 /* Órdenes */

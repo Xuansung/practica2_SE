@@ -17,9 +17,9 @@
  *
  * Conexiones:
  * - D0-D7: puerto T completo (PT0-PT7).
- * - RS: PG4 (0 = orden, 1 = dato ASCII).
- * - R/W: PG5 (0 = escritura, 1 = lectura).
- * - E: PG6.
+ * - RS: PG5 (0 = orden, 1 = dato ASCII).
+ * - R/W: PG6 (0 = escritura, 1 = lectura).
+ * - E: PG7.
  *
  * Requiere haber llamado a timer_init() antes de display_init().
  *

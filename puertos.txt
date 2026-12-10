@@ -1,0 +1,27 @@
+-- ASIGNACIÓN DE PUERTOS --
+
+1. Siete segmentos
+- 7 segmentos: Puerto T (PT0-PT3 valor en BCD, PT4-PT7 encender display)
+
+2. Potenciómetro y 7 segmentos
+- Potenciómetro: AD (0)
+- 7 segmentos: Puerto T (igual al anterior)
+
+3. Teclado numérico
+- Filas teclado: Puerto H (H6, H1, H2, H4)
+- Columnas teclado: Puerto H (H5, H7, H3)
+
+4. Teclado, representación y motor
+- Teclado: Puerto H (igual que anterior)
+- 7 segmentos: Puerto T
+- OA: Puerto G0
+- OB: Puerto G1
+- Pulsador P3 (confirmar): Puerto G2
+- Pulsador P4 (cancelar): Puerto G3
+- Motor IZQ: Puerto P0
+- Motor DER: Puerto P1
+
+Si se usa LCD (puertos mal configurados):
+- Datos: Puerto T
+- RS, R/W, E: Puerto G (G5-G7)
+- Resto de configuración igual
